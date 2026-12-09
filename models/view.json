@@ -1,0 +1,38 @@
+{
+ "range": 4.0,
+ "exposure": 0.58,
+ "env": 2.0,
+ "envMetal": 1.1,
+ "envDielectric": 1.0,
+ "box": {
+  "min": [
+   0,
+   0,
+   -9.9
+  ],
+  "max": [
+   7.62,
+   3.3,
+   0
+  ],
+  "probe": [
+   3.2,
+   1.6,
+   -4.6
+  ]
+ },
+ "envYaw": 1.5708,
+ "specFromLight": 5,
+ "post": {
+  "bloom": 0.7,
+  "threshold": 1.15,
+  "vignette": 0.25,
+  "contrast": 0.3,
+  "saturation": 1.15,
+  "tint": [
+   1.12,
+   1.0,
+   0.8
+  ]
+ }
+}

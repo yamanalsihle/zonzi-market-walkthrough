@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#121212">
+<title>ZÒNZI Market — جولة تفاعلية</title>
+<link rel="stylesheet" href="style.css?v=z1">
+<script type="importmap">{"imports":{"three":"./vendor/three.module.js","three/addons/":"./vendor/addons/"}}</script>
+</head>
+<body>
+<div id="viewport" aria-label="المشهد الثلاثي الأبعاد"></div>
+
+<header>
+  <div class="brand"><img class="mark" src="zonzi-logo.png" alt="ZÒNZI"><small>MARKET · جولة تفاعلية</small></div>
+  <div class="top-actions">
+    <button id="help" aria-label="تعليمات التحكم">؟</button>
+    <button id="fullscreen" aria-label="ملء الشاشة">⛶</button>
+  </div>
+</header>
+
+<aside id="intro">
+  <img class="logo" src="zonzi-logo.png" alt="ZÒNZI">
+  <p class="sub">MARKET</p>
+  <h1>تفضّل، تجوّل بالمحل.</h1>
+  <p>امشِ بين الأقسام بحرّية: الغذائيات، المبرّدات، ZÒNZI CAFÉ، المحارم والعناية، والكاشير.</p>
+  <div id="loading" role="status"><div id="bar"><span></span></div><em>جارٍ تجهيز المحل…</em></div>
+  <button id="start" disabled>ابدأ الجولة</button>
+  <small id="ver">نسخة 1 · ZÒNZI</small>
+</aside>
+
+<nav id="places" aria-label="الأقسام" hidden></nav>
+<div id="zone" role="status"></div>
+<div id="hint" hidden></div>
+
+<div id="mapwrap" hidden><div id="mapcard"><canvas id="map" aria-label="خريطة المحل"></canvas><small>اضغط على أي مكان لتمشي له</small></div></div>
+<div id="stick" hidden><div id="knob"></div></div>
+
+<dialog id="guide">
+  <button id="closeGuide" aria-label="إغلاق">×</button>
+  <h2>كيف تتحرك</h2>
+  <p><b>الكمبيوتر:</b> اسحب بالماوس لتغيير اتجاه النظر، وامشِ بالأسهم أو W A S D. اضغط Shift للمشي السريع.</p>
+  <p><b>الموبايل:</b> حرّك الدائرة يسار الشاشة للمشي، واسحب بإصبعك على باقي الشاشة للنظر.</p>
+  <p><b>الأسهل:</b> اضغط على أي نقطة بالأرض وبتمشي لها لحالك. والخريطة فوق بتكبر بضغطة، ومنها بتختار وين تروح.</p>
+  <p>من الشريط السفلي بتنتقل مباشرة لأي قسم.</p>
+  <small>العرض التفاعلي مبسّط عن الرندر النهائي، والإضاءة محسوبة مسبقاً.</small>
+</dialog>
+
+<script type="module" src="app.js?v=z3"></script>
+</body>
+</html>
