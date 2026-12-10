@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
+const ASSET_V = 'r63b';                       // bump when models/ is rebuilt, so browsers fetch the new files
 
 const $ = s => document.querySelector(s);
 const EYE = 1.6, RADIUS = 0.24, WALK = 1.5, RUN = 2.8;
@@ -128,16 +129,16 @@ const post = (() => {
 const bar = $('#bar span'), note = $('#loading em');
 async function load() {
   const [lm, col, pl] = await Promise.all([
-    fetchJSON('models/lightmaps.json', {}), fetchJSON('models/collision.json', null), fetchJSON('models/places.json', [])]);
+    fetchJSON('models/lightmaps.json?v=' + ASSET_V, {}), fetchJSON('models/collision.json?v=' + ASSET_V, null), fetchJSON('models/places.json?v=' + ASSET_V, [])]);
   grid = col; places = pl;
   const texLoader = new THREE.TextureLoader(), maps = {};
   // Phones get half-size lightmaps to save memory.
   const lightmap = file => maps[file] ??= (() => {
-    const t = texLoader.load((touch ? 'models/m/' : 'models/') + file); t.flipY = false; t.channel = 1; t.colorSpace = THREE.SRGBColorSpace; return t; })();
+    const t = texLoader.load((touch ? 'models/m/' : 'models/') + file + '?v=' + ASSET_V); t.flipY = false; t.channel = 1; t.colorSpace = THREE.SRGBColorSpace; return t; })();
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const cfg = await fetchJSON('models/view.json', {});
+  const cfg = await fetchJSON('models/view.json?v=' + ASSET_V, {});
   // The server may send the model compressed, so the reported total can be smaller than the real size.
-  const gltf = await new Promise((ok, fail) => loader.load('models/shop.glb', ok, e => {
+  const gltf = await new Promise((ok, fail) => loader.load('models/shop.glb?v=' + ASSET_V, ok, e => {
     const total = Math.max(e.total || 0, cfg.glbBytes || 0, e.loaded), p = Math.min(1, e.loaded / total);
     bar.style.width = (90 * p).toFixed(0) + '%';
     note.textContent = p < 1 ? `تنزيل المحل… ${(e.loaded / 1e6).toFixed(0)} / ${(total / 1e6).toFixed(0)} MB` : 'تجهيز المحل…';
@@ -207,7 +208,7 @@ gl_FragColor.rgb = mix( gl_FragColor.rgb, gl_FragColor.rgb * gl_FragColor.rgb * 
     // Products: baked light per vertex (COLOR_0 = sqrt(light / range)) is their diffuse light, not a tint.
     else if (g.attributes.color) { m = o.material = m.clone(); m.userData.vlit = true; m.vertexColors = true; m.roughness = Math.max(0.45, m.roughness ?? 1); }
     patch(m);
-    const metal = m.metalness > 0.5; if (metal) { m.metalness = 1; m.roughness = Math.max(0.22, m.roughness); }
+    const metal = m.metalness > 0.5; if (metal) { m.metalness = 1; m.roughness = /mirror/i.test(m.name) ? 0.02 : Math.max(0.22, m.roughness); }
     m.envMapIntensity = metal ? (cfg.envMetal ?? 1.6) : (cfg.envDielectric ?? 0.8);
     if (m.map) m.map.anisotropy = maxAniso;
     if (m.transparent) { m.depthWrite = false; m.envMapIntensity = 2.5; m.side = THREE.DoubleSide; o.renderOrder = 2; }
@@ -216,7 +217,7 @@ gl_FragColor.rgb = mix( gl_FragColor.rgb, gl_FragColor.rgb * gl_FragColor.rgb * 
   scene.add(gltf.scene);
   gltf.scene.updateMatrixWorld(true); gltf.scene.traverse(o => { o.matrixAutoUpdate = false; o.matrixWorldAutoUpdate = false; });
   const pm = new THREE.PMREMGenerator(renderer);
-  const envTex = await new Promise(ok => texLoader.load('models/env.jpg', ok, undefined, () => ok(null)));
+  const envTex = await new Promise(ok => texLoader.load('models/env.jpg?v=' + ASSET_V, ok, undefined, () => ok(null)));
   if (envTex) { envTex.mapping = THREE.EquirectangularReflectionMapping; envTex.colorSpace = THREE.SRGBColorSpace; scene.environment = pm.fromEquirectangular(envTex).texture; scene.environmentIntensity = cfg.env ?? 2; }
   else { const env = new THREE.Scene(); env.add(new THREE.HemisphereLight(0xfff1dc, 0x3a2f26, 2.2)); env.background = new THREE.Color(0x8a7f72); scene.environment = pm.fromScene(env, 0.04).texture; }
   buildPlaces(); initNav();
@@ -412,8 +413,8 @@ const mapWrap = $('#mapwrap'), mapEl = $('#map');
 let mapBase = null, mapExt = null, mapBig = false, mapKey = '';
 async function buildMap() {
   // Preferred: the rendered top view. Fallback: a plain plan drawn from the walkable grid.
-  const ext = await fetchJSON('models/top.json', null);
-  const img = ext && await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'models/top.jpg'; });
+  const ext = await fetchJSON('models/top.json?v=' + ASSET_V, null);
+  const img = ext && await new Promise(ok => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => ok(null); i.src = 'models/top.jpg?v=' + ASSET_V; });
   if (img) { mapBase = img; mapExt = ext; }
   else {
     const {w, h, cell, x0, y0} = grid; let i0 = w, i1 = 0, j0 = h, j1 = 0;
