@@ -7,7 +7,7 @@
 import * as THREE from 'three';
 import {GLTFLoader} from 'three/addons/loaders/GLTFLoader.js';
 import {MeshoptDecoder} from 'three/addons/libs/meshopt_decoder.module.js';
-const ASSET_V = 'r63b';                       // bump when models/ is rebuilt, so browsers fetch the new files
+const ASSET_V = 'r63d';                       // bump when models/ is rebuilt, so browsers fetch the new files
 
 const $ = s => document.querySelector(s);
 const EYE = 1.6, RADIUS = 0.24, WALK = 1.5, RUN = 2.8;
